@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - goal-os-source.zip.b64
+      - goal-os-source.zip
 permissions:
   contents: write
 jobs:
@@ -18,7 +18,7 @@ jobs:
           base64 --decode goal-os-source.zip.b64 > /tmp/goal-os-source.zip
           unzip -q /tmp/goal-os-source.zip
           cp -a goal-os/. .
-          rm -rf goal-os goal-os-source.zip.b64
+          rm -rf goal-os goal-os-source.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
