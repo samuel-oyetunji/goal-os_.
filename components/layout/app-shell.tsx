@@ -1,13 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Activity, BarChart3, CalendarDays, CheckSquare, ChevronDown, Command, Settings, LayoutDashboard, Plus, Sparkles, Target, Wallet } from 'lucide-react';
+import { Activity, BarChart3, CalendarDays, CalendarClock, CheckSquare, ChevronDown, Command, Settings, LayoutDashboard, Plus, Sparkles, Target, Wallet } from 'lucide-react';
 import { ReactNode } from 'react';
 
 const primary = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
   { href: '/goals', label: 'My goals', icon: Target },
   { href: '/today', label: 'Today', icon: CheckSquare },
+  { href: '/habits', label: 'Habits', icon: CalendarClock },
   { href: '/analytics', label: 'Analytics', icon: BarChart3 },
 ];
 const manage = [
