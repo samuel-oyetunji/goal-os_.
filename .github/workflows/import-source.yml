@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - goal-os-source.zip
+      - .github/workflows/import-source.yml
 permissions:
   contents: write
 jobs:
