@@ -97,7 +97,7 @@ export default function GoalDetailPage() {
     e.preventDefault(); setError(''); setSuccess('');
     const target = Number(goalDraft.target); const starting = Number(goalDraft.starting);
     if (!goalDraft.title.trim() || !Number.isFinite(target) || target <= 0 || !Number.isFinite(starting) || starting < 0) { setError('Enter a title, a positive target and a non-negative starting value.'); return; }
-    if (goalDraft.due && goalDraft.due < goal.start_date) { setError('The deadline cannot be before the start date.'); return; }
+    if (goal && goalDraft.due && goalDraft.due < goal.start_date) { setError('The deadline cannot be before the start date.'); return; }
     setBusy(true);
     try {
       const { data, error } = await getSupabase().from('goals').update({ title: goalDraft.title.trim(), description: goalDraft.description.trim() || null, target_value: target, starting_value: starting, unit: goalDraft.unit.trim() || 'units', due_date: goalDraft.due || null, status: goalDraft.status }).eq('id', id).select('*').single();
