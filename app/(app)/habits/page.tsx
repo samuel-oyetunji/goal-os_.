@@ -75,6 +75,7 @@ export default function HabitsPage() {
   function streakFor(h: Habit) {
     let cursor = today;
     if (selectedDate < today) cursor = selectedDate;
+    else if (h.weekdays.includes(new Date(today + 'T12:00:00').getDay()) && !checkins.some(c => c.habit_id === h.id && c.completed_date === today && c.status === 'completed')) cursor = shiftDate(today, -1);
     let streak = 0;
     for (let i=0; i<366; i++) {
       const d = new Date(cursor+'T12:00:00');
