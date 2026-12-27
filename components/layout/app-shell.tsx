@@ -1,0 +1,42 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Activity, BarChart3, CalendarDays, CheckSquare, ChevronDown, Command, Settings, LayoutDashboard, Plus, Sparkles, Target, Wallet } from 'lucide-react';
+import { ReactNode } from 'react';
+
+const primary = [
+  { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+  { href: '/goals', label: 'My goals', icon: Target },
+  { href: '/today', label: 'Today', icon: CheckSquare },
+  { href: '/analytics', label: 'Analytics', icon: BarChart3 },
+];
+const manage = [
+  { href: '/monthly', label: 'Monthly planner', icon: CalendarDays },
+  { href: '/calendar', label: 'Calendar', icon: CalendarDays },
+  { href: '/recurring', label: 'Recurring plans', icon: Activity },
+  { href: '/finance', label: 'Financial goals', icon: Wallet },
+  { href: '/settings', label: 'Settings', icon: Settings },
+];
+export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  return <div className="min-h-screen lg:flex">
+    <aside className="hidden lg:flex w-[248px] shrink-0 flex-col border-r border-line bg-white px-5 py-6 fixed inset-y-0">
+      <Link href="/dashboard" className="flex items-center gap-3 px-2 mb-10">
+        <span className="grid h-10 w-10 place-items-center rounded-2xl bg-brand text-white shadow-lg shadow-indigo-200"><Command size={21}/></span>
+        <span><span className="block font-[Manrope] text-[17px] font-extrabold tracking-tight">Goal OS</span><span className="text-[11px] text-muted">PERSONAL OPERATING SYSTEM</span></span>
+      </Link>
+      <Link href="/new-goal" className="mb-8 flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-100 hover:bg-indigo-700"><Plus size={17}/> Create a goal</Link>
+      <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Workspace</p>
+      <nav className="space-y-1">{primary.map(item => { const Icon = item.icon; const active = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href)); return <Link key={item.href} href={item.href} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition ${active ? 'bg-indigo-50 text-brand' : 'text-slate-500 hover:bg-slate-50 hover:text-ink'}`}><Icon size={17}/>{item.label}{item.href === '/today' && <span className="ml-auto h-2 w-2 rounded-full bg-emerald-500"/>}</Link>; })}</nav>
+      <p className="mb-3 mt-9 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Manage</p>
+      <nav className="space-y-1">{manage.map(item => { const Icon = item.icon; const active = pathname === item.href; return <Link key={item.href} href={item.href} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold ${active ? 'bg-indigo-50 text-brand' : 'text-slate-500 hover:bg-slate-50 hover:text-ink'}`}><Icon size={17}/>{item.label}</Link>; })}</nav>
+      <div className="mt-auto rounded-2xl bg-[#F6F5FF] p-4"><div className="mb-2 flex h-8 w-8 items-center justify-center rounded-xl bg-white text-brand"><Sparkles size={16}/></div><p className="text-sm font-bold">Make progress visible.</p><p className="mt-1 text-xs leading-5 text-slate-500">Small actions, consistently completed, create meaningful change.</p></div>
+      <div className="mt-5 flex items-center gap-3 border-t border-line pt-5"><div className="grid h-9 w-9 place-items-center rounded-full bg-[#EAE8FF] text-xs font-bold text-brand">ME</div><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold">My workspace</p><p className="text-[11px] text-muted">Personal account</p></div><ChevronDown size={15} className="text-slate-400"/></div>
+    </aside>
+    <main className="min-h-screen flex-1 lg:ml-[248px]">
+      <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-line bg-white/90 px-5 backdrop-blur-xl sm:px-8"><div className="flex items-center gap-2 text-xs text-muted"><span className="font-semibold text-ink">Workspace</span><span>/</span><span className="capitalize">{pathname.split('/')[1]?.replace('-', ' ') || 'Overview'}</span></div><div className="flex items-center gap-3"><span className="hidden rounded-lg border border-line px-3 py-2 text-[11px] text-slate-400 sm:inline-flex">GOAL OS <span className="ml-2">Personal workspace</span></span><span className="grid h-9 w-9 place-items-center rounded-full bg-indigo-50 text-xs font-bold text-brand">ME</span></div></header>
+      <div className="mx-auto max-w-[1440px] px-5 py-7 pb-24 sm:px-8 lg:py-9">{children}</div>
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-line bg-white px-2 py-2 lg:hidden">{primary.map(item => { const Icon = item.icon; const active = pathname === item.href; return <Link key={item.href} href={item.href} className={`flex min-w-[64px] flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[10px] font-semibold ${active ? 'text-brand' : 'text-slate-400'}`}><Icon size={19}/>{item.label}</Link>; })}</nav>
+    </main>
+  </div>;
+}
