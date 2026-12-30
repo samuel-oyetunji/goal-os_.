@@ -2,7 +2,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Activity, BarChart3, CalendarDays, CalendarClock, CheckSquare, ChevronDown, Command, Settings, LayoutDashboard, Plus, Sparkles, Target, Wallet, UserRound } from 'lucide-react';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
+import Image from 'next/image';
+import { getSupabase } from '@/lib/supabase/client';
 
 const primary = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -20,6 +22,9 @@ const manage = [
 ];
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const [profile,setProfile] = useState({name:'My profile',avatar:'',email:''});
+  useEffect(()=>{let alive=true;(async()=>{try{const db=getSupabase();const {data:{user}}=await db.auth.getUser();if(!user)return;const {data}=await db.from('profiles').select('display_name,avatar_url').eq('id',user.id).maybeSingle();if(alive)setProfile({name:data?.display_name||String(user.user_metadata?.full_name||'My profile'),avatar:data?.avatar_url||'',email:user.email||''});}catch{/* Keep profile navigation available even if profile lookup fails. */}})();return()=>{alive=false}},[]);
+  const initials=(profile.name||profile.email||'ME').split(/[\\s@._-]+/).filter(Boolean).slice(0,2).map(part=>part[0].toUpperCase()).join('')||'ME';
   return <div className="min-h-screen lg:flex">
     <aside className="hidden lg:flex w-[248px] shrink-0 flex-col border-r border-line bg-white px-5 py-6 fixed inset-y-0">
       <Link href="/dashboard" className="flex items-center gap-3 px-2 mb-10">
@@ -32,10 +37,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <p className="mb-3 mt-9 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Manage</p>
       <nav className="space-y-1">{manage.map(item => { const Icon = item.icon; const active = pathname === item.href; return <Link key={item.href} href={item.href} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold ${active ? 'bg-indigo-50 text-brand' : 'text-slate-500 hover:bg-slate-50 hover:text-ink'}`}><Icon size={17}/>{item.label}</Link>; })}</nav>
       <div className="mt-auto rounded-2xl bg-[#F6F5FF] p-4"><div className="mb-2 flex h-8 w-8 items-center justify-center rounded-xl bg-white text-brand"><Sparkles size={16}/></div><p className="text-sm font-bold">Make progress visible.</p><p className="mt-1 text-xs leading-5 text-slate-500">Small actions, consistently completed, create meaningful change.</p></div>
-      <div className="mt-5 flex items-center gap-3 border-t border-line pt-5"><div className="grid h-9 w-9 place-items-center rounded-full bg-[#EAE8FF] text-xs font-bold text-brand">ME</div><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold">My workspace</p><p className="text-[11px] text-muted">Personal account</p></div><ChevronDown size={15} className="text-slate-400"/></div>
+      <Link href="/settings" aria-label="Open your profile" className="mt-5 flex items-center gap-3 rounded-xl border-t border-line pt-5 hover:bg-slate-50"><span className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[#EAE8FF] text-xs font-bold text-brand">{profile.avatar?<Image src={profile.avatar} alt="" fill unoptimized sizes="40px" className="object-cover"/>:initials}</span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-bold">{profile.name}</span><span className="block truncate text-[11px] text-muted">{profile.email||"Profile & account"}</span></span><ChevronDown size={15} className="text-slate-400"/></Link>
     </aside>
     <main className="min-h-screen flex-1 lg:ml-[248px]">
-      <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-line bg-white/90 px-5 backdrop-blur-xl sm:px-8"><div className="flex items-center gap-2 text-xs text-muted"><span className="font-semibold text-ink">Workspace</span><span>/</span><span className="capitalize">{pathname.split('/')[1]?.replace('-', ' ') || 'Overview'}</span></div><div className="flex items-center gap-3"><span className="hidden rounded-lg border border-line px-3 py-2 text-[11px] text-slate-400 sm:inline-flex">GOAL OS <span className="ml-2">Personal workspace</span></span><span className="grid h-9 w-9 place-items-center rounded-full bg-indigo-50 text-xs font-bold text-brand">ME</span></div></header>
+      <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-line bg-white/90 px-5 backdrop-blur-xl sm:px-8"><div className="flex items-center gap-2 text-xs text-muted"><span className="font-semibold text-ink">Workspace</span><span>/</span><span className="capitalize">{pathname.split('/')[1]?.replace('-', ' ') || 'Overview'}</span></div><div className="flex items-center gap-3"><span className="hidden rounded-lg border border-line px-3 py-2 text-[11px] text-slate-400 sm:inline-flex">GOAL OS <span className="ml-2">Personal workspace</span></span><Link href="/settings" aria-label="Open your profile" className="relative grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-indigo-50 text-xs font-bold text-brand">{profile.avatar?<Image src={profile.avatar} alt="" fill unoptimized sizes="36px" className="object-cover"/>:initials}</Link></div></header>
       <div className="mx-auto max-w-[1440px] px-5 py-7 pb-24 sm:px-8 lg:py-9">{children}</div>
       <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-line bg-white px-2 py-2 lg:hidden">{primary.map(item => { const Icon = item.icon; const active = pathname === item.href; return <Link key={item.href} href={item.href} className={`flex min-w-[64px] flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[10px] font-semibold ${active ? 'text-brand' : 'text-slate-400'}`}><Icon size={19}/>{item.label}</Link>; })}</nav>
     </main>
