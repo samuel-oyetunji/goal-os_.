@@ -5,10 +5,10 @@ import { Wallet } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase/client';
 import { progressPercent } from '@/lib/calculations/progress';
 
-type Goal = { id: string; title: string; unit: string; target_value: number; starting_value: number; status: string };
+type Goal = { id: string; title: string; unit: string; target_value: number; starting_value: number; status: string };\ntype ChildGoal = { id:string; parent_goal_id:string; target_value:number; starting_value:number };
 
 export default function FinancePage() {
-  const [goals, setGoals] = useState<Goal[]>([]);
+  const [goals, setGoals] = useState<Goal[]>([]);\n  const [children, setChildren] = useState<ChildGoal[]>([]);
   const [values, setValues] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -20,7 +20,7 @@ export default function FinancePage() {
         const db = getSupabase();
         const { data: { user } } = await db.auth.getUser();
         if (!user) throw new Error('Sign in to view financial goals.');
-        const { data, error: goalError } = await db.from('goals').select('id,title,unit,target_value,starting_value,status').eq('category', 'financial').order('created_at', { ascending: false });
+        const { data, error: goalError } = await db.from('goals').select('id,title,unit,target_value,starting_value,status').eq('category', 'financial').is('parent_goal_id', null).order('created_at', { ascending: false });
         if (goalError) throw goalError;
         const rows = (data ?? []) as Goal[];
         const { data: entries, error: entryError } = rows.length
@@ -31,7 +31,7 @@ export default function FinancePage() {
           acc[entry.goal_id] = (acc[entry.goal_id] ?? 0) + Number(entry.value);
           return acc;
         }, {});
-        if (live) { setGoals(rows); setValues(totals); }
+        if (live) { setGoals(rows); setChildren(childRows); setValues(totals); }
       } catch (e) {
         if (live) setError(e instanceof Error ? e.message : 'Could not load financial goals.');
       } finally { if (live) setLoading(false); }
@@ -47,7 +47,7 @@ export default function FinancePage() {
     <div className="mt-7 grid gap-4 md:grid-cols-2">
       {loading ? <div className="h-36 animate-pulse rounded-2xl bg-white" /> : goals.length ? goals.map(goal => {
         const actual = Number(goal.starting_value) + (values[goal.id] ?? 0);
-        const percent = progressPercent(actual, Number(goal.target_value));
+        const directPercent = progressPercent(actual, Number(goal.target_value));\n        const childRows=children.filter(child=>child.parent_goal_id===goal.id);\n        const childPercent=childRows.length?childRows.reduce((sum,child)=>sum+progressPercent(Number(child.starting_value)+(values[child.id]??0),Number(child.target_value)),0)/childRows.length:0;\n        const percent=childRows.length?directPercent*0.5+childPercent*0.5:directPercent;
         return <Link key={goal.id} href={`/goals/${goal.id}`} className="rounded-2xl border border-line bg-white p-5 shadow-soft">
           <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-600"><Wallet size={18} /></span><span className="text-sm font-extrabold">{goal.title}</span></div>
           <div className="mt-5 flex items-end justify-between"><span className="text-2xl font-extrabold">{Math.round(percent)}%</span><span className="text-xs text-muted">{actual.toLocaleString()} / {Number(goal.target_value).toLocaleString()} {goal.unit}</span></div>
