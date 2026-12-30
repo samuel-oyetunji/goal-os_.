@@ -22,6 +22,14 @@ const manage = [
 ];
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const [canUseAi, setCanUseAi] = useState(false);
+  useEffect(() => {
+    const supabase = getSupabase();
+    supabase.auth.getUser().then(({ data }) => setCanUseAi(data.user?.id === '28608e6b-0c9e-4dc9-81e8-1479cc5f7530'));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setCanUseAi(session?.user.id === '28608e6b-0c9e-4dc9-81e8-1479cc5f7530'));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  const visiblePrimary = canUseAi ? [...primary, { href: '/ai', label: 'AI Assistant', icon: Sparkles }] : primary;
   const [profile,setProfile] = useState({name:'My profile',avatar:'',email:''});
   useEffect(()=>{let alive=true;const load=async()=>{try{const db=getSupabase();const {data:{user}}=await db.auth.getUser();if(!user)return;const {data}=await db.from('profiles').select('display_name,avatar_url').eq('id',user.id).maybeSingle();if(alive)setProfile({name:data?.display_name||String(user.user_metadata?.full_name||'My profile'),avatar:data?.avatar_url||'',email:user.email||''});}catch{/* Keep profile navigation available even if profile lookup fails. */}};void load();const refresh=()=>void load();window.addEventListener('goal-os:profile-updated',refresh);return()=>{alive=false;window.removeEventListener('goal-os:profile-updated',refresh)}},[]);
   const initials=(profile.name||profile.email||'ME').split(/[\s@._-]+/).filter(Boolean).slice(0,2).map(part=>part[0].toUpperCase()).join('')||'ME';
@@ -33,7 +41,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </Link>
       <Link href="/new-goal" className="mb-8 flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-100 hover:bg-indigo-700"><Plus size={17}/> Create a goal</Link>
       <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Workspace</p>
-      <nav className="space-y-1">{primary.map(item => { const Icon = item.icon; const active = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href)); return <Link key={item.href} href={item.href} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition ${active ? 'bg-indigo-50 text-brand' : 'text-slate-500 hover:bg-slate-50 hover:text-ink'}`}><Icon size={17}/>{item.label}{item.href === '/today' && <span className="ml-auto h-2 w-2 rounded-full bg-emerald-500"/>}</Link>; })}</nav>
+      <nav className="space-y-1">{visiblePrimary.map(item => { const Icon = item.icon; const active = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href)); return <Link key={item.href} href={item.href} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition ${active ? 'bg-indigo-50 text-brand' : 'text-slate-500 hover:bg-slate-50 hover:text-ink'}`}><Icon size={17}/>{item.label}{item.href === '/today' && <span className="ml-auto h-2 w-2 rounded-full bg-emerald-500"/>}</Link>; })}</nav>
       <p className="mb-3 mt-9 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Manage</p>
       <nav className="space-y-1">{manage.map(item => { const Icon = item.icon; const active = pathname === item.href; return <Link key={item.href} href={item.href} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold ${active ? 'bg-indigo-50 text-brand' : 'text-slate-500 hover:bg-slate-50 hover:text-ink'}`}><Icon size={17}/>{item.label}</Link>; })}</nav>
       <div className="mt-auto rounded-2xl bg-[#F6F5FF] p-4"><div className="mb-2 flex h-8 w-8 items-center justify-center rounded-xl bg-white text-brand"><Sparkles size={16}/></div><p className="text-sm font-bold">Make progress visible.</p><p className="mt-1 text-xs leading-5 text-slate-500">Small actions, consistently completed, create meaningful change.</p></div>
@@ -42,7 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <main className="min-h-screen flex-1 lg:ml-[248px]">
       <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-line bg-white/90 px-5 backdrop-blur-xl sm:px-8"><div className="flex items-center gap-2 text-xs text-muted"><span className="font-semibold text-ink">Workspace</span><span>/</span><span className="capitalize">{pathname.split('/')[1]?.replace('-', ' ') || 'Overview'}</span></div><div className="flex items-center gap-3"><span className="hidden rounded-lg border border-line px-3 py-2 text-[11px] text-slate-400 sm:inline-flex">GOAL OS <span className="ml-2">Personal workspace</span></span><Link href="/settings" aria-label="Open your profile" className="relative grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-indigo-50 text-xs font-bold text-brand">{profile.avatar?<Image src={profile.avatar} alt="" fill unoptimized sizes="36px" className="object-cover"/>:initials}</Link></div></header>
       <div className="mx-auto max-w-[1440px] px-5 py-7 pb-24 sm:px-8 lg:py-9">{children}</div>
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-line bg-white px-2 py-2 lg:hidden">{primary.map(item => { const Icon = item.icon; const active = pathname === item.href; return <Link key={item.href} href={item.href} className={`flex min-w-[64px] flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[10px] font-semibold ${active ? 'text-brand' : 'text-slate-400'}`}><Icon size={19}/>{item.label}</Link>; })}</nav>
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-line bg-white px-2 py-2 lg:hidden">{visiblePrimary.map(item => { const Icon = item.icon; const active = pathname === item.href; return <Link key={item.href} href={item.href} className={`flex min-w-[64px] flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[10px] font-semibold ${active ? 'text-brand' : 'text-slate-400'}`}><Icon size={19}/>{item.label}</Link>; })}</nav>
     </main>
   </div>;
 }
