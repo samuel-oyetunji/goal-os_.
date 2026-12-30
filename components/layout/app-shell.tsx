@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Activity, BarChart3, CalendarDays, CalendarClock, CheckSquare, ChevronDown, Command, Settings, LayoutDashboard, Plus, Sparkles, Target, Wallet } from 'lucide-react';
+import { Activity, BarChart3, CalendarDays, CalendarClock, CheckSquare, ChevronDown, Command, Settings, LayoutDashboard, Plus, Sparkles, Target, Wallet, UserRound } from 'lucide-react';
 import { ReactNode } from 'react';
 
 const primary = [
@@ -16,7 +16,7 @@ const manage = [
   { href: '/calendar', label: 'Calendar', icon: CalendarDays },
   { href: '/recurring', label: 'Recurring plans', icon: Activity },
   { href: '/finance', label: 'Financial goals', icon: Wallet },
-  { href: '/settings', label: 'Settings', icon: Settings },
+  { href: '/settings', label: 'Profile & account', icon: UserRound },
 ];
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
