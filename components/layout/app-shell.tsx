@@ -24,7 +24,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [profile,setProfile] = useState({name:'My profile',avatar:'',email:''});
   useEffect(()=>{let alive=true;(async()=>{try{const db=getSupabase();const {data:{user}}=await db.auth.getUser();if(!user)return;const {data}=await db.from('profiles').select('display_name,avatar_url').eq('id',user.id).maybeSingle();if(alive)setProfile({name:data?.display_name||String(user.user_metadata?.full_name||'My profile'),avatar:data?.avatar_url||'',email:user.email||''});}catch{/* Keep profile navigation available even if profile lookup fails. */}})();return()=>{alive=false}},[]);
-  const initials=(profile.name||profile.email||'ME').split(/[\\s@._-]+/).filter(Boolean).slice(0,2).map(part=>part[0].toUpperCase()).join('')||'ME';
+  const initials=(profile.name||profile.email||'ME').split(/[\s@._-]+/).filter(Boolean).slice(0,2).map(part=>part[0].toUpperCase()).join('')||'ME';
   return <div className="min-h-screen lg:flex">
     <aside className="hidden lg:flex w-[248px] shrink-0 flex-col border-r border-line bg-white px-5 py-6 fixed inset-y-0">
       <Link href="/dashboard" className="flex items-center gap-3 px-2 mb-10">
