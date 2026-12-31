@@ -4,7 +4,12 @@
 @tailwind utilities;
 :root { color-scheme: light; }
 * { box-sizing: border-box; }
-body { margin: 0; background: #F7F8FC; color: #172033; font-family: 'DM Sans', sans-serif; }
+body { margin: 0; width: 100%; max-width: 100%; overflow-x: clip; background: #F7F8FC; color: #172033; font-family: 'DM Sans', sans-serif; }
+html { width: 100%; max-width: 100%; overflow-x: clip; }
+main, main > div, main section, main article { min-width: 0; }
+img, video, canvas, svg { max-width: 100%; }
+input, select, textarea { min-width: 0; max-width: 100%; }
+@media (max-width: 640px) { body { -webkit-text-size-adjust: 100%; } }
 h1,h2,h3,h4 { font-family: 'Manrope', sans-serif; }
 button,input,select,textarea { font: inherit; }
 ::selection { background: #E8E6FF; color: #4037B8; }
