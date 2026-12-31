@@ -33,7 +33,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
   const [notificationPermission,setNotificationPermission]=useState<NotificationPermission>('default');
   useEffect(()=>{if(typeof window!=='undefined'&&'Notification'in window)setNotificationPermission(Notification.permission)},[]);
-  const enableNotifications=async()=>{if(!('Notification'in window)){window.alert('This browser does not support notifications.');return;}const permission=await Notification.requestPermission();setNotificationPermission(permission);if(permission==='granted')new Notification('Goal OS notifications enabled',{body:'You will receive habit and reminder alerts while Goal OS is open.'});};
+  const enableNotifications=async()=>{if(!('Notification'in window))return;const permission=await Notification.requestPermission();setNotificationPermission(permission);if(permission==='granted')new Notification('Goal OS notifications enabled',{body:'You will receive habit and reminder alerts while Goal OS is open.'});};
   useEffect(()=>{let alive=true;let running=false;const check=async()=>{if(running||typeof window==='undefined'||!('Notification'in window)||Notification.permission!=='granted')return;running=true;try{const db=getSupabase();const {data:{user}}=await db.auth.getUser();if(!user||!alive)return;
     const now=new Date();const dayKey=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');const weekday=now.getDay();const currentTime=[String(now.getHours()).padStart(2,'0'),String(now.getMinutes()).padStart(2,'0'),String(now.getSeconds()).padStart(2,'0')].join(':');
     const [reminders,habits,checkins]=await Promise.all([
